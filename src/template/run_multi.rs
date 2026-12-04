@@ -55,7 +55,7 @@ pub enum Error {
 
 impl From<std::io::Error> for Error {
     fn from(e: std::io::Error) -> Self {
-        Error::IO(e)
+        Self::IO(e)
     }
 }
 
@@ -184,7 +184,7 @@ pub mod child_commands {
         Some((str_timing, parsed_timing))
     }
 
-    /// copied from: https://github.com/rust-lang/rust/blob/1.64.0/library/std/src/macros.rs#L328-L333
+    /// copied from: <https://github.com/rust-lang/rust/blob/1.64.0/library/std/src/macros.rs#L328-L333>
     #[cfg(all(test, feature = "test_lib"))]
     macro_rules! assert_approx_eq {
         ($a:expr, $b:expr) => {{
@@ -210,11 +210,11 @@ pub mod child_commands {
                 &[
                     "Part 1: 0 (74.13ns @ 100000 samples)".into(),
                     "Part 2: 10 (74.13ms @ 99999 samples)".into(),
-                    "".into(),
+                    String::new(),
                 ],
                 day!(1),
             );
-            assert_approx_eq!(res.total_nanos, 74130074.13_f64);
+            assert_approx_eq!(res.total_nanos, 74_130_074.13_f64);
             assert_eq!(res.part_1.unwrap(), "74.13ns");
             assert_eq!(res.part_2.unwrap(), "74.13ms");
         }
@@ -225,11 +225,11 @@ pub mod child_commands {
                 &[
                     "Part 1: @ @ @ ( ) ms (2s @ 5 samples)".into(),
                     "Part 2: 10s (100ms @ 1 samples)".into(),
-                    "".into(),
+                    String::new(),
                 ],
                 day!(1),
             );
-            assert_approx_eq!(res.total_nanos, 2100000000_f64);
+            assert_approx_eq!(res.total_nanos, 2_100_000_000_f64);
             assert_eq!(res.part_1.unwrap(), "2s");
             assert_eq!(res.part_2.unwrap(), "100ms");
         }
@@ -240,7 +240,7 @@ pub mod child_commands {
                 &[
                     "Part 1: ✖        ".into(),
                     "Part 2: ✖        ".into(),
-                    "".into(),
+                    String::new(),
                 ],
                 day!(1),
             );

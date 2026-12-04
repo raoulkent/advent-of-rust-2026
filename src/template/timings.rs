@@ -33,7 +33,7 @@ impl Timings {
     pub fn read_from_file() -> Self {
         fs::read_to_string(TIMINGS_FILE_PATH)
             .map_err(|x| x.to_string())
-            .and_then(Timings::try_from)
+            .and_then(Self::try_from)
             .unwrap_or_default()
     }
 
@@ -52,7 +52,7 @@ impl Timings {
         }
 
         data.sort_unstable_by_key(|a| a.day);
-        Timings { data }
+        Self { data }
     }
 
     /// Sum up total duration of timings as millis.
@@ -71,14 +71,14 @@ impl Timings {
 
 impl From<Timings> for JsonValue {
     fn from(value: Timings) -> Self {
-        let mut map: HashMap<String, JsonValue> = HashMap::new();
+        let mut map: HashMap<String, Self> = HashMap::new();
 
         map.insert(
             "data".into(),
-            JsonValue::Array(value.data.iter().map(JsonValue::from).collect()),
+            Self::Array(value.data.iter().map(Self::from).collect()),
         );
 
-        JsonValue::Object(map)
+        Self::Object(map)
     }
 }
 
@@ -96,7 +96,7 @@ impl TryFrom<String> for Timings {
             .get::<Vec<JsonValue>>()
             .ok_or("expected `json.data` to be an array.")?;
 
-        Ok(Timings {
+        Ok(Self {
             data: json_data
                 .iter()
                 .map(Timing::try_from)
@@ -109,31 +109,22 @@ impl TryFrom<String> for Timings {
 
 impl From<&Timing> for JsonValue {
     fn from(value: &Timing) -> Self {
-        let mut map: HashMap<String, JsonValue> = HashMap::new();
+        let mut map: HashMap<String, Self> = HashMap::new();
 
-        map.insert("day".into(), JsonValue::String(value.day.to_string()));
-        map.insert("total_nanos".into(), JsonValue::Number(value.total_nanos));
-
-        let part_1 = value.part_1.clone().map(JsonValue::String);
-        let part_2 = value.part_2.clone().map(JsonValue::String);
+        map.insert("day".into(), Self::String(value.day.to_string()));
+        map.insert("total_nanos".into(), Self::Number(value.total_nanos));
 
         map.insert(
             "part_1".into(),
-            match part_1 {
-                Some(x) => x,
-                None => JsonValue::Null,
-            },
+            value.part_1.clone().map_or(Self::Null, JsonValue::String),
         );
 
         map.insert(
             "part_2".into(),
-            match part_2 {
-                Some(x) => x,
-                None => JsonValue::Null,
-            },
+            value.part_2.clone().map_or(Self::Null, JsonValue::String),
         );
 
-        JsonValue::Object(map)
+        Self::Object(map)
     }
 }
 
@@ -166,7 +157,7 @@ impl TryFrom<&JsonValue> for Timing {
             .and_then(|v| v.get::<f64>().copied())
             .ok_or("Expected timing.total_nanos to be a number.")?;
 
-        Ok(Timing {
+        Ok(Self {
             day,
             part_1: part_1.cloned(),
             part_2: part_2.cloned(),
@@ -231,14 +222,14 @@ mod tests {
         }
 
         #[test]
-        #[should_panic]
+        #[should_panic(expected = "called `Result::unwrap()` on an `Err` value")]
         fn panics_for_invalid_json() {
-            let json = r#"{}"#.to_string();
+            let json = r"{}".to_string();
             Timings::try_from(json).unwrap();
         }
 
         #[test]
-        #[should_panic]
+        #[should_panic(expected = "called `Result::unwrap()` on an `Err` value")]
         fn panics_for_malformed_timings() {
             let json = r#"{ "data": [{ "day": "01" }, { "day": "26" }, { "day": "02", "part_2": null, "total_nanos": 0 }] }"#.to_string();
             Timings::try_from(json).unwrap();

@@ -4,6 +4,9 @@ use crate::template::run_multi::run_multi;
 use crate::template::timings::Timings;
 use crate::template::{Day, all_days, readme_benchmarks};
 
+/// # Panics
+///
+/// Panics if running the solutions or reading/writing the timings file fails.
 pub fn handle(day: Option<Day>, run_all: bool, store: bool) {
     let stored_timings = Timings::read_from_file();
 

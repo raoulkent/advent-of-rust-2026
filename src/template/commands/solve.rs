@@ -2,6 +2,9 @@ use std::process::{Command, Stdio};
 
 use crate::template::Day;
 
+/// # Panics
+///
+/// Panics if `cargo` cannot be spawned or waited on.
 pub fn handle(day: Day, release: bool, dhat: bool, submit_part: Option<u8>) {
     let mut cmd_args = vec!["run".to_string(), "--bin".to_string(), day.to_string()];
 

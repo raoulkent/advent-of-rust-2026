@@ -124,22 +124,19 @@ fn main() {
             } => solve::handle(day, release, dhat, submit),
             #[cfg(feature = "today")]
             AppArguments::Today => {
-                match Day::today() {
-                    Some(day) => {
-                        scaffold::handle(day, false);
-                        download::handle(day);
-                        read::handle(day)
-                    }
-                    None => {
-                        eprintln!(
-                            "`today` command can only be run between the 1st and \
-                            the {}th of december. Please use `scaffold` with a specific day.",
-                            advent_of_code::template::Day::LAST.as_u8()
-                        );
-                        process::exit(1)
-                    }
-                };
+                if let Some(day) = Day::today() {
+                    scaffold::handle(day, false);
+                    download::handle(day);
+                    read::handle(day);
+                } else {
+                    eprintln!(
+                        "`today` command can only be run between the 1st and \
+                        the {}th of december. Please use `scaffold` with a specific day.",
+                        advent_of_code::template::Day::LAST.as_u8()
+                    );
+                    process::exit(1)
+                }
             }
         },
-    };
+    }
 }
